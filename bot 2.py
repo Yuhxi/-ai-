@@ -5,7 +5,10 @@ from openai import AsyncOpenAI
 intents = discord.Intents.default()
 intents.message_content = True  # لازم تفعّله بعد من موقع المطورين
 client = discord.Client(intents=intents)
-ai = AsyncOpenAI()  # يقرأ OPENAI_API_KEY
+ai = AsyncOpenAI(
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.environ["GROQ_API_KEY"],
+)
 
 history = {}  # آخر الرسائل لكل روم
 
@@ -30,13 +33,12 @@ async def on_message(message):
     msgs = history.get(message.channel.id, []) + [{"role": "user", "content": text}]
     try:
         async with message.channel.typing():
-            res = await ai.responses.create(
-                model="gpt-6-luna",
-                max_output_tokens=4000,
-                instructions="أنت مساعد ودود داخل سيرفر ديسكورد. ردودك قصيرة.",
-                input=msgs,
+            res = await ai.chat.completions.create(
+                model="openai/gpt-oss-120b",
+                max_completion_tokens=2000,
+                messages=[{"role": "system", "content": "أنت مساعد ودود داخل سيرفر ديسكورد. ردودك قصيرة."}] + msgs,
             )
-        reply = res.output_text
+        reply = res.choices[0].message.content
         if not reply:
             raise ValueError("رد فاضي")
     except Exception as e:
