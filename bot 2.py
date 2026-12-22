@@ -18,8 +18,10 @@ async def on_ready():
 @client.event
 async def on_message(message):
     # يرد بس إذا أحد سوى له منشن
-    if message.author.bot or client.user not in message.mentions:
+    role = message.guild.self_role if message.guild else None
+    if message.author.bot or (client.user not in message.mentions and role not in message.role_mentions):
         return
+    print("وصلني منشن")
 
     text = message.clean_content.replace(f"@{message.guild.me.display_name}" if message.guild else f"@{client.user.name}", "").strip()
     if not text:
